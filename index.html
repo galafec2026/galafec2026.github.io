@@ -247,12 +247,12 @@ function pintar(){
  const dat='<div class="dat"><div><span>Sábado</span><b>12 · 12</b></div><div><span>Hora</span><b>21 h</b></div><div><span>Salón</span><b>Calígula</b></div></div><div class="sm">Fray Mamerto Esquiú · Etiqueta: elegante de noche</div>';
  $('invit').innerHTML=TIPO==='especial'
   ?'<img class="emb" src="moneda-frente.webp" alt=""><div class="ik">Invitación especial</div><h2>Gala FEC 2026</h2><p>La Federación Económica de Catamarca tiene el agrado de invitar a</p>'
-   +(INV?`<div class="script" style="font-size:${INV.nombre.length>44?28:INV.nombre.length>28?33:40}px;margin:4px 0 2px">${esc(INV.nombre)}</div><div class="ik" style="margin-bottom:6px">${INV.cupos==1?'Invitación personal':'Invitación para '+INV.cupos+' personas'}</div>`:'<div class="ik" style="margin:10px 0">Invitación personal</div>')
+   +(INV?`<div class="script" style="font-size:${INV.nombre.length>44?28:INV.nombre.length>28?33:40}px;margin:4px 0 2px">${esc(INV.nombre)}</div><div class="ik" style="margin-bottom:6px">${INV.grupo?'Invitación para '+INV.cupos+' personas por miembro':INV.cupos==1?'Invitación personal':'Invitación para '+INV.cupos+' personas'}</div>`:'<div class="ik" style="margin:10px 0">Invitación personal</div>')
    +'<p style="margin-top:6px">a la cena de gala de cierre de año.</p>'+dat
   :'<img class="emb" src="moneda-frente.webp" alt=""><div class="ik">Invitación</div><h2>Gala FEC 2026</h2><p>La Federación Económica de Catamarca te invita a celebrar el cierre de un gran año en su cena de gala.</p>'+dat;
- if(TIPO==='especial'&&INV){$('cupoEsp').textContent=INV.cupos==1?'Tu invitación es personal y sin cargo.':'Tu invitación es sin cargo e incluye '+INV.cupos+' lugares.';if(!$('nom').value)$('nom').value=INV.nombre}
+ if(TIPO==='especial'&&INV){$('cupoEsp').textContent=INV.cupos==1?'Tu invitación es personal y sin cargo.':'Tu invitación es sin cargo e incluye '+INV.cupos+' lugares.';if(!$('nom').value&&!INV.grupo)$('nom').value=INV.nombre}
 }
-if(COD.includes('.'))try{const p=COD.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const t=new TextDecoder().decode(Uint8Array.from(atob(p+'='.repeat((4-p.length%4)%4)),ch=>ch.charCodeAt(0)));const q=t.split('|');INV={nombre:q[0],cupos:+q[1]||1}}catch(_){}
+if(COD.includes('.'))try{const p=COD.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const t=new TextDecoder().decode(Uint8Array.from(atob(p+'='.repeat((4-p.length%4)%4)),ch=>ch.charCodeAt(0)));const q=t.split('|');INV={nombre:q[0],cupos:+q[1]||1,grupo:q[2]==='g'}}catch(_){}
 pintar();
 if(COD)sb.rpc('ver_invitacion',{p_codigo:COD}).then(({data})=>{if(data){INV=data;pintar()}});
 function total(){$('tot').textContent='Total: '+pesos(PRECIO*+$('lug').value)+' · '+pesos(PRECIO)+' por persona'}
