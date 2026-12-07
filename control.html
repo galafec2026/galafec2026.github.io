@@ -172,7 +172,7 @@ ${mem.map(chip).join('')||'<p class="muted" style="margin:4px">Arrastrá acá</p
     const {error}=await sb.from('mesas').update({capacidad:v}).eq('numero',n);if(error){alert('No se pudo guardar');return}
     mesas.find(x=>x.numero===n).capacidad=v;renderMesas()}));
 }
-function msgEsp(e){return 'Estimado/a '+e.nombre+':\nLa Federación Económica de Catamarca tiene el agrado de invitarle a la Gala FEC 2026, cena de gala de cierre de año.\n\nSábado 12 de diciembre · 20 h\nSalón Calígula · Fray Mamerto Esquiú\nEtiqueta: elegante de noche\n\nInvitación especial '+(e.cupos==1?'personal':'para '+e.cupos+' personas')+'.\nLe pedimos confirmar su asistencia en este link:\n'+BASE+'?i='+e.codigo}
+function msgEsp(e){return 'Estimado/a '+e.nombre+':\nLa Federación Económica de Catamarca tiene el agrado de invitarle a la Gala FEC 2026, cena de gala de cierre de año.\n\nSábado 12 de diciembre · 21 h\nSalón Calígula · Fray Mamerto Esquiú\nEtiqueta: elegante de noche\n\nInvitación especial '+(e.cupos==1?'personal':'para '+e.cupos+' personas')+'.\nLe pedimos confirmar su asistencia en este link:\n'+BASE+'?i='+e.codigo}
 function renderEsp(){
   $('etb').innerHTML=esps.map(e=>{const a=rows.find(r=>r.codigo===e.codigo);const st=!a?'<span class="muted">Sin confirmar</span>':a.asiste?'<span class="si">Confirmó</span>':'<span class="no">No asiste</span>';
     const link=BASE+'?i='+e.codigo;const w=(e.celular?wa(e.celular):'https://wa.me/')+'?text='+encodeURIComponent(msgEsp(e));

@@ -6,7 +6,7 @@
 <title>Gala FEC 2026 · Confirmá tu asistencia</title>
 <meta property="og:title" content="Gala FEC 2026 · Tenés una invitación">
 <meta property="og:image" content="https://galafec2026.github.io/preview.jpg">
-<meta property="og:description" content="Tocá la medalla para abrirla · Sábado 12 de diciembre · 20 h · Salón Calígula">
+<meta property="og:description" content="Tocá la medalla para abrirla · Sábado 12 de diciembre · 21 h · Salón Calígula">
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Playfair+Display:ital,wght@0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#060920;--card:#0D1235;--line:rgba(201,169,78,.35);--gold:#C9A94E;--gold2:#E8CF86;--ink:#F1EBDD;--muted:#A9A190;--ok:#6FCF97;--bad:#E58C8C}
@@ -187,26 +187,12 @@ body{background:#05071A;background-image:radial-gradient(ellipse 100% 40% at 50%
 
     <div class="orn">✦</div>
     <section class="sec">
-      <div class="k">El programa de la noche</div>
-      <h3>Así será la gala</h3>
-      <div class="prog">
-        <div><time>20:00</time><p>Recepción<small>Bienvenida</small></p></div>
-        <div><time>21:00</time><p>Palabras del Presidente<small>Balance de un gran año</small></p></div>
-        <div><time>21:30</time><p>Cena de gala</p></div>
-        <div><time>23:00</time><p>Reconocimientos</p></div>
-        <div><time>00:00</time><p>Brindis</p></div>
-        <div><time>00:30</time><p>Fiesta</p></div>
-      </div>
-    </section>
-
-    <div class="orn">✦</div>
-    <section class="sec">
       <div class="k">Confirmá tu asistencia</div>
       <h3>¿Nos acompañás?</h3>
       <div class="tm" id="tm" role="button" tabindex="0" aria-label="Dar vuelta la tarjeta de mesa">
         <div class="in">
           <div class="f"><img src="moneda-frente.webp" alt=""><div class="k">Tu lugar está</div><div class="script">Reservado</div><small>Tocá la tarjeta</small></div>
-          <div class="d"><div class="k" style="color:#7FB3A6">Gala FEC 2026</div><div class="script">Te esperamos</div><p>Sábado 12 de diciembre · 20 h<br>Salón Calígula</p></div>
+          <div class="d"><div class="k" style="color:#7FB3A6">Gala FEC 2026</div><div class="script">Te esperamos</div><p>Sábado 12 de diciembre · 21 h<br>Salón Calígula</p></div>
         </div>
       </div>
       <button class="btn" id="abrir" style="margin-top:22px">Confirmar asistencia</button>
@@ -258,7 +244,7 @@ const PRECIO=150000,WA_FEC='5493834984310';let INV=null;
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pesos=n=>'$'+n.toLocaleString('es-AR');
 function pintar(){
- const dat='<div class="dat"><div><span>Sábado</span><b>12 · 12</b></div><div><span>Hora</span><b>20 h</b></div><div><span>Salón</span><b>Calígula</b></div></div><div class="sm">Fray Mamerto Esquiú · Etiqueta: elegante de noche</div>';
+ const dat='<div class="dat"><div><span>Sábado</span><b>12 · 12</b></div><div><span>Hora</span><b>21 h</b></div><div><span>Salón</span><b>Calígula</b></div></div><div class="sm">Fray Mamerto Esquiú · Etiqueta: elegante de noche</div>';
  $('invit').innerHTML=TIPO==='especial'
   ?'<img class="emb" src="moneda-frente.webp" alt=""><div class="ik">Invitación especial</div><h2>Gala FEC 2026</h2><p>La Federación Económica de Catamarca tiene el agrado de invitar a</p>'
    +(INV?`<div class="script" style="font-size:40px;margin:4px 0 2px">${esc(INV.nombre)}</div><div class="ik" style="margin-bottom:6px">${INV.cupos==1?'Invitación personal':'Invitación para '+INV.cupos+' personas'}</div>`:'<div class="ik" style="margin:10px 0">Invitación personal</div>')
@@ -271,7 +257,7 @@ if(COD)sb.rpc('ver_invitacion',{p_codigo:COD}).then(({data})=>{INV=data||null;pi
 function total(){$('tot').textContent='Total: '+pesos(PRECIO*+$('lug').value)+' · '+pesos(PRECIO)+' por persona'}
 $('lug').onchange=total;total();
 document.body.style.overflow='hidden';
-(function cd(){const t=new Date('2026-12-12T20:00:00-03:00')-Date.now();const el=$('cd');if(t<=0){el.innerHTML='<div><b>¡Hoy!</b></div>';return}
+(function cd(){const t=new Date('2026-12-12T21:00:00-03:00')-Date.now();const el=$('cd');if(t<=0){el.innerHTML='<div><b>¡Hoy!</b></div>';return}
  const p=n=>String(n).padStart(2,'0');const d=Math.floor(t/864e5),h=Math.floor(t/36e5)%24,m=Math.floor(t/6e4)%60,s=Math.floor(t/1e3)%60;el.innerHTML=[[d,'días'],[h,'horas'],[m,'min'],[s,'seg']].map(([v,l])=>`<div><b>${p(v)}</b><span>${l}</span></div>`).join('');setTimeout(cd,1000)})();
 function subir(){const a=$('mus');const t=setInterval(()=>{a.volume=Math.min(.5,a.volume+.025);if(a.volume>=.5)clearInterval(t)},100)}
 function music(){const a=$('mus');a.volume=0;a.play().then(()=>{$('muteB').hidden=false;let v=0;const t=setInterval(()=>{v=Math.min(.12,v+.02);a.volume=v;if(v>=.12)clearInterval(t)},150)}).catch(()=>{})}
@@ -312,7 +298,7 @@ $('send').onclick=async()=>{
   const nro=String(data.slice(3)).padStart(4,'0');
   $('formCard').hidden=true;$('doneCard').hidden=false;$('doneX').innerHTML='';
   if(asiste!=='si'){$('doneT').textContent='¡Gracias por avisarnos!';$('doneP').textContent='Registramos que no vas a poder asistir. Te vamos a extrañar.';}
-  else if(TIPO==='especial'){$('doneT').textContent='¡Te esperamos!';$('doneP').textContent=(lug>1?'Tus '+lug+' lugares quedaron confirmados':'Tu lugar quedó confirmado')+' para el sábado 12 de diciembre a las 20 h en el Salón Calígula.';}
+  else if(TIPO==='especial'){$('doneT').textContent='¡Te esperamos!';$('doneP').textContent=(lug>1?'Tus '+lug+' lugares quedaron confirmados':'Tu lugar quedó confirmado')+' para el sábado 12 de diciembre a las 21 h en el Salón Calígula.';}
   else{
     $('doneT').textContent='¡Reserva registrada!';
     $('doneP').innerHTML='Número de reserva<br><b style="font-family:\'Playfair Display\',serif;font-size:40px;color:#E8CF86;letter-spacing:.06em">N° '+nro+'</b><br>'+lug+(lug==1?' lugar':' lugares')+' · Total <b style="color:#F1EBDD">'+pesos(PRECIO*lug)+'</b>';
