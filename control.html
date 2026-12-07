@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Control · Gala FEC 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500&family=Montserrat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#060920;--card:#0D1235;--line:rgba(201,169,78,.3);--gold:#C9A94E;--gold2:#E8CF86;--ink:#F1EBDD;--muted:#A9A190;--ok:#6FCF97;--bad:#E58C8C;--esp:#B9A6FF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--bg:#060920}}
+:root[data-theme="dark"]{--bg:#060920}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:'Montserrat',sans-serif;font-size:14px}
+.wrap{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+h1{font-family:'Playfair Display',serif;font-weight:500;font-size:26px;margin:0;color:var(--gold2)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;margin:16px 0 14px;border-bottom:1px solid var(--line)}
+.tab{appearance:none;background:none;border:0;border-bottom:2px solid transparent;color:var(--muted);font:inherit;font-weight:600;padding:10px 14px;cursor:pointer;font-size:15px}
+.tab.on{color:var(--gold2);border-color:var(--gold)}
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.st span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.st b{display:block;font-size:24px;margin-top:2px;font-family:'Playfair Display',serif;font-weight:500}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center}
+input,select{background:#080B28;border:1px solid var(--line);color:var(--ink);font:inherit;font-size:14px;padding:9px 11px;border-radius:8px;outline:none}
+.tools input[type=search]{flex:1;min-width:180px}
+button{appearance:none;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;padding:8px 12px;border-radius:20px;cursor:pointer;font-size:13px}
+button.on{background:var(--gold);color:#0A0D26;border-color:var(--gold)}
+.gold{background:var(--gold);color:#0A0D26;border-color:var(--gold);font-weight:600;border-radius:8px}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+table{width:100%;border-collapse:collapse;min-width:860px}
+th,td{padding:9px 11px;border-bottom:1px solid rgba(201,169,78,.14);text-align:left;vertical-align:top}
+th{font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);background:#0A0E2C}
+td.msg{color:#D8D0C0;max-width:260px;white-space:pre-wrap}
+.tag{font-size:11px;font-weight:600;padding:3px 8px;border-radius:10px;white-space:nowrap}
+.t-esp{background:rgba(185,166,255,.15);color:var(--esp)}.t-gen{background:rgba(201,169,78,.15);color:var(--gold2)}
+.si{color:var(--ok);font-weight:600}.no{color:var(--bad);font-weight:600}
+.pay{display:inline-flex;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.pay button{border:0;border-radius:0;padding:5px 10px;font-size:12px}
+.pay button.ys.on{background:var(--ok);color:#06210F}.pay button.nn.on{background:var(--bad);color:#2A0808}
+.muted{color:var(--muted);font-size:12px}
+/* mesas */
+.mlay{display:grid;grid-template-columns:280px 1fr;gap:14px;align-items:start}
+.pool,.mesa{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px}
+.pool{position:sticky;top:10px;max-height:85vh;overflow:auto}
+.pool h3,.mesa h3{margin:2px 4px 8px;font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold2);display:flex;justify-content:space-between}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.mesa.full h3 span{color:var(--bad)}
+.mesa.drop,.pool.drop{outline:2px dashed var(--gold)}
+.chip{display:flex;align-items:center;gap:6px;background:#080B28;border:1px solid rgba(201,169,78,.22);border-radius:8px;padding:6px 8px;margin-bottom:6px;cursor:grab}
+.chip .n{flex:1;min-width:0}
+.chip .n b{display:block;font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip .n small{color:var(--muted);font-size:11px}
+.chip select{padding:4px 6px;font-size:12px;width:78px}
+.login{max-width:380px;margin:90px auto;text-align:center}
+.login input{width:100%;margin-bottom:10px;font-size:16px;padding:12px}
+@media(max-width:800px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}.mlay{grid-template-columns:1fr}.pool{position:static;max-height:none}}
+</style>
+</head>
+<body>
+<div class="login" id="login" hidden>
+  <h1>Gala FEC 2026 · Control</h1><p class="muted">Entrá con tu mail y contraseña.</p>
+  <input id="lm" type="email" placeholder="Mail" autocomplete="email"><input id="lp" type="password" placeholder="Contraseña" autocomplete="current-password">
+  <button class="gold" id="lb" style="width:100%;padding:13px">Entrar</button><p id="lmsg" class="muted"></p>
+</div>
+<div class="wrap" id="app" hidden>
+  <div class="top"><h1>Gala FEC 2026 · Control</h1><div style="display:flex;gap:8px;align-items:center"><span class="muted" id="sync"></span><button id="csv">Descargar planilla</button><button id="out">Salir</button></div></div>
+  <div class="tabs"><button class="tab on" data-tab="conf">Confirmados</button><button class="tab" data-tab="mesas">Mesas</button><button class="tab" data-tab="esp">Invitaciones especiales</button></div>
+
+  <section id="conf">
+    <div class="stats">
+      <div class="st"><span>Personas que asisten</span><b id="sSi" style="color:var(--ok)">0</b></div>
+      <div class="st"><span>Sin cargo</span><b id="sEsp" style="color:var(--esp)">0</b></div>
+      <div class="st"><span>Pagan</span><b id="sGen">0</b></div>
+      <div class="st"><span>Abonaron</span><b id="sPag" style="color:var(--ok)">0</b></div>
+      <div class="st"><span>Falta pagar</span><b id="sFal" style="color:var(--bad)">0</b></div>
+      <div class="st"><span>No asisten</span><b id="sNo" style="color:var(--muted)">0</b></div>
+    </div>
+    <div class="tools"><input type="search" id="q" placeholder="Buscar nombre, cámara, celular o mensaje">
+      <button class="on" data-f="all">Todos</button><button data-f="si">Asisten</button><button data-f="esp">Sin cargo</button><button data-f="gen">Pagan</button><button data-f="falta">Falta pagar</button><button data-f="no">No asisten</button></div>
+    <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Lugares</th><th>Asiste</th><th>Abonó</th><th>Mesa</th><th>Cámara / empresa</th><th>Celular</th><th>Restricción</th><th>Mensaje</th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+
+  <section id="mesas" hidden>
+    <div class="tools"><button id="addMesa" class="gold" style="border-radius:20px">＋ Agregar mesa</button><button id="delMesa">− Quitar última mesa</button>
+      <span class="muted">Cada mesa: elegí 8 o 10 lugares. Arrastrá a una persona a una mesa (o elegí en el selector). Para reemplazar en una mesa llena, soltala sobre la persona a cambiar.</span></div>
+    <div class="mlay">
+      <div class="pool" id="pool" data-m=""><h3>Sin mesa <span id="poolN"></span></h3><div id="poolL"></div></div>
+      <div class="mgrid" id="mgrid"></div>
+    </div>
+  </section>
+
+  <section id="esp" hidden>
+    <div class="tools" style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px">
+      <input id="eNom" placeholder="A nombre de (ej: Dr. Juan Pérez y Sra.)" style="flex:2;min-width:220px">
+      <select id="eCup"><option value="1">1 persona</option><option value="2">2 personas</option><option value="3">3 personas</option><option value="4">4 personas</option><option value="5">5 personas</option><option value="6">6 personas</option></select>
+      <input id="eCel" placeholder="Celular (opcional)" inputmode="tel" style="flex:1;min-width:150px">
+      <button class="gold" id="eAdd" style="padding:10px 16px">Crear invitación</button>
+    </div>
+    <p class="muted">Cada invitación especial tiene su propio link: muestra el nombre y los lugares, no tiene precio y no deja sumar gente. Tocá “WhatsApp” para mandarla o “Copiar” para pegarla donde quieras.</p>
+    <div class="tw"><table><thead><tr><th>A nombre de</th><th>Lugares</th><th>Estado</th><th>Link</th><th></th></tr></thead><tbody id="etb"></tbody></table></div>
+  </section>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+const sb=supabase.createClient('https://likeiavgirozxoyjunqw.supabase.co','sb_publishable_e_f650BfP5XY7lhnnQG5FA_jeKxMuiw');
+const $=id=>document.getElementById(id);
+let rows=[],filt='all',mesas=[],esps=[];
+const BASE='https://galafec2026.github.io/';
+const L=r=>Math.max(1,+r.lugares||1);const sum=a=>a.reduce((t,r)=>t+L(r),0);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const wa=c=>{let t=(c||'').replace(/\D/g,'');if(!t)return'';if(!t.startsWith('54'))t='549'+t;return'https://wa.me/'+t};
+
+async function upd(id,patch){const {error}=await sb.from('asistencias').update(patch).eq('id',id);if(error){alert('No se pudo guardar: '+error.message);return false}Object.assign(rows.find(r=>r.id===id),patch);return true}
+
+function renderConf(){
+  const si=rows.filter(r=>r.asiste),gen=si.filter(r=>r.tipo!=='especial');
+  $('sSi').textContent=sum(si);$('sEsp').textContent=sum(si)-sum(gen);$('sGen').textContent=sum(gen);
+  $('sPag').textContent=sum(gen.filter(r=>r.pagado));$('sFal').textContent=sum(gen.filter(r=>!r.pagado));$('sNo').textContent=rows.filter(r=>!r.asiste).length;
+  const q=$('q').value.trim().toLowerCase();
+  const ok=r=>filt==='all'||(filt==='si'&&r.asiste)||(filt==='no'&&!r.asiste)||(filt==='esp'&&r.asiste&&r.tipo==='especial')||(filt==='gen'&&r.asiste&&r.tipo!=='especial')||(filt==='falta'&&r.asiste&&r.tipo!=='especial'&&!r.pagado);
+  const list=rows.filter(r=>ok(r)&&(!q||[r.nombre,r.entidad,r.celular,r.mensaje].join(' ').toLowerCase().includes(q)));
+  $('tb').innerHTML=list.map(r=>{const esp=r.tipo==='especial';return `<tr>
+<td><b style="font-weight:500">${esc(r.nombre)}</b><div class="muted">Reserva N° ${String(r.id).padStart(4,'0')} · ${new Date(r.creado).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</div></td>
+<td><span class="tag ${esp?'t-esp':'t-gen'}">${esp?'Especial':'Paga'}</span></td><td>${L(r)}${!esp&&r.asiste?`<div class="muted">$${(L(r)*150000).toLocaleString('es-AR')}</div>`:''}</td>
+<td class="${r.asiste?'si':'no'}">${r.asiste?'Sí':'No'}</td>
+<td>${esp||!r.asiste?'<span class="muted">—</span>':`<span class="pay" data-id="${r.id}"><button class="ys ${r.pagado?'on':''}">Sí</button><button class="nn ${!r.pagado?'on':''}">No</button></span>`}</td>
+<td>${r.asiste?esc(r.mesa||'—'):''}</td>
+<td>${esc(r.entidad)}</td>
+<td>${r.celular?`<a style="color:var(--gold2)" target="_blank" rel="noopener" href="${wa(r.celular)}">${esc(r.celular)}</a>`:''}</td>
+<td>${esc(r.restriccion)}</td><td class="msg">${esc(r.mensaje)}</td></tr>`}).join('')||'<tr><td colspan="10" class="muted">Todavía no hay confirmaciones.</td></tr>';
+  document.querySelectorAll('.pay').forEach(p=>p.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await upd(+p.dataset.id,{pagado:b.classList.contains('ys')}))render()}));
+}
+
+const occ=m=>sum(rows.filter(r=>r.asiste&&String(r.mesa)===String(m)));
+const capOf=m=>(mesas.find(x=>x.numero==m)||{capacidad:10}).capacidad;
+function chip(r){
+  const opts=['<option value="">Sin mesa</option>'].concat(mesas.map(m=>{const mine=String(r.mesa)===String(m.numero),full=occ(m.numero)+L(r)>m.capacidad;
+    return `<option value="${m.numero}" ${mine?'selected':''} ${full&&!mine?'disabled':''}>Mesa ${m.numero}${full&&!mine?' (llena)':''}</option>`})).join('');
+  return `<div class="chip" draggable="true" data-id="${r.id}"><div class="n"><b>${L(r)>1?'<span style="color:var(--gold2)">×'+L(r)+'</span> ':''}${esc(r.nombre)}</b><small>${r.tipo==='especial'?'Especial':(r.pagado?'Pagó':'Falta pagar')}${r.entidad?' · '+esc(r.entidad):''}${r.restriccion?' · '+esc(r.restriccion):''}</small></div><select data-id="${r.id}" aria-label="Mesa">${opts}</select></div>`;
+}
+async function moveTo(id,m){
+  const r=rows.find(x=>x.id===id);if(!r||String(r.mesa||'')===String(m||''))return;
+  if(m&&occ(m)+L(r)>capOf(m)){alert('En la Mesa '+m+' no entran '+L(r)+(L(r)>1?' lugares':' lugar')+' más (tiene '+occ(m)+'/'+capOf(m)+'). Para reemplazar, soltá sobre quien querés cambiar.');return}
+  if(await upd(id,{mesa:m?String(m):null}))render();
+}
+async function swap(id,targetId){
+  const a=rows.find(x=>x.id===id),b=rows.find(x=>x.id===targetId);if(!a||!b||a===b)return;
+  const ma=a.mesa||null,mb=b.mesa||null;
+  if(mb&&occ(mb)-L(b)+L(a)>capOf(mb)){alert('No entra en la Mesa '+mb+': '+esc(a.nombre)+' ocupa '+L(a)+' lugares.');return}
+  if(ma&&occ(ma)-L(a)+L(b)>capOf(ma)){alert('No entra en la Mesa '+ma+': '+esc(b.nombre)+' ocupa '+L(b)+' lugares.');return}
+  if(await upd(a.id,{mesa:mb})&&await upd(b.id,{mesa:ma}))render();
+}
+function renderMesas(){
+  const si=rows.filter(r=>r.asiste).sort((a,b)=>a.nombre.localeCompare(b.nombre));
+  const pool=si.filter(r=>!r.mesa);$('poolN').textContent=sum(pool)+' personas';
+  $('poolL').innerHTML=pool.map(chip).join('')||'<p class="muted" style="margin:4px">Todos los confirmados tienen mesa.</p>';
+  $('mgrid').innerHTML=mesas.map(m=>{const mem=si.filter(r=>String(r.mesa)===String(m.numero)),oc=sum(mem),full=oc>=m.capacidad;
+    return `<div class="mesa ${full?'full':''}" data-m="${m.numero}"><h3>Mesa ${m.numero} <span>${oc}/${m.capacidad}${full?' · completa':''}</span></h3>
+<div style="display:flex;gap:6px;margin:0 4px 8px"><span class="muted">Lugares:</span><span class="pay" data-cap="${m.numero}"><button class="ys ${m.capacidad==8?'on':''}" data-v="8">8</button><button class="ys ${m.capacidad==10?'on':''}" data-v="10">10</button></span></div>
+${mem.map(chip).join('')||'<p class="muted" style="margin:4px">Arrastrá acá</p>'}</div>`}).join('');
+  document.querySelectorAll('.chip select').forEach(s=>s.onchange=()=>moveTo(+s.dataset.id,s.value||null));
+  document.querySelectorAll('.chip').forEach(ch=>{ch.ondragstart=e=>{e.dataTransfer.setData('text/plain',ch.dataset.id);e.stopPropagation()};
+    ch.ondragover=e=>{e.preventDefault();e.stopPropagation();ch.style.outline='2px solid var(--gold)'};ch.ondragleave=()=>ch.style.outline='';
+    ch.ondrop=e=>{e.preventDefault();e.stopPropagation();ch.style.outline='';const id=+e.dataTransfer.getData('text/plain');if(id&&id!==+ch.dataset.id)swap(id,+ch.dataset.id)}});
+  document.querySelectorAll('.mesa,#pool').forEach(z=>{
+    z.ondragover=e=>{e.preventDefault();z.classList.add('drop')};z.ondragleave=()=>z.classList.remove('drop');
+    z.ondrop=e=>{e.preventDefault();z.classList.remove('drop');const id=+e.dataTransfer.getData('text/plain');if(id)moveTo(id,z.dataset.m||null)}});
+  document.querySelectorAll('[data-cap]').forEach(p=>p.querySelectorAll('button').forEach(b=>b.onclick=async()=>{
+    const n=+p.dataset.cap,v=+b.dataset.v;if(occ(n)>v){alert('Esa mesa ya tiene '+occ(n)+' lugares ocupados. Sacá a alguien antes de pasarla a '+v+'.');return}
+    const {error}=await sb.from('mesas').update({capacidad:v}).eq('numero',n);if(error){alert('No se pudo guardar');return}
+    mesas.find(x=>x.numero===n).capacidad=v;renderMesas()}));
+}
+function msgEsp(e){return 'Estimado/a '+e.nombre+':\nLa Federación Económica de Catamarca tiene el agrado de invitarle a la Gala FEC 2026, cena de gala de cierre de año.\n\nSábado 12 de diciembre · 20 h\nSalón Calígula · Fray Mamerto Esquiú\nEtiqueta: elegante de noche\n\nInvitación especial '+(e.cupos==1?'personal':'para '+e.cupos+' personas')+'.\nLe pedimos confirmar su asistencia en este link:\n'+BASE+'?i='+e.codigo}
+function renderEsp(){
+  $('etb').innerHTML=esps.map(e=>{const a=rows.find(r=>r.codigo===e.codigo);const st=!a?'<span class="muted">Sin confirmar</span>':a.asiste?'<span class="si">Confirmó</span>':'<span class="no">No asiste</span>';
+    const link=BASE+'?i='+e.codigo;const w=(e.celular?wa(e.celular):'https://wa.me/')+'?text='+encodeURIComponent(msgEsp(e));
+    return `<tr><td><b style="font-weight:500">${esc(e.nombre)}</b>${e.celular?`<div class="muted">${esc(e.celular)}</div>`:''}</td><td>${e.cupos}</td><td>${st}</td><td><a style="color:var(--gold2)" href="${link}" target="_blank" rel="noopener">${link.replace('https://','')}</a></td>
+<td style="white-space:nowrap"><a href="${w}" target="_blank" rel="noopener"><button class="gold" style="border-radius:20px">WhatsApp</button></a> <button data-copy="${e.codigo}">Copiar</button> <button data-del="${e.codigo}">Borrar</button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Todavía no creaste invitaciones especiales.</td></tr>';
+  document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{const e=esps.find(x=>x.codigo===b.dataset.copy);try{await navigator.clipboard.writeText(msgEsp(e));b.textContent='¡Copiado!';setTimeout(()=>b.textContent='Copiar',1500)}catch(_){prompt('Copiá el mensaje:',msgEsp(e))}});
+  document.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const e=esps.find(x=>x.codigo===b.dataset.del);if(rows.some(r=>r.codigo===e.codigo)){alert('Esta invitación ya fue respondida; no se puede borrar.');return}
+    if(!confirm('¿Borrar la invitación de '+e.nombre+'? El link deja de funcionar.'))return;const {error}=await sb.from('especiales').delete().eq('codigo',e.codigo);if(error){alert('No se pudo borrar');return}esps=esps.filter(x=>x!==e);renderEsp()});
+}
+function render(){renderConf();renderMesas();renderEsp()}
+async function refresh(){if(document.querySelector('.chip select:focus'))return;
+  const {data,error}=await sb.from('asistencias').select('*').order('creado',{ascending:false});
+  if(error){$('sync').textContent='Error: '+error.message;return}rows=data;
+  const mm=await sb.from('mesas').select('*').order('numero');if(!mm.error)mesas=mm.data;
+  const ee=await sb.from('especiales').select('*').order('creado',{ascending:false});if(!ee.error)esps=ee.data;render();
+  $('sync').textContent='Actualizado '+new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'})}
+
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));$('conf').hidden=t.dataset.tab!=='conf';$('mesas').hidden=t.dataset.tab!=='mesas';$('esp').hidden=t.dataset.tab!=='esp'});
+$('eAdd').onclick=async()=>{const nombre=$('eNom').value.trim();if(nombre.length<3){alert('Escribí a nombre de quién es la invitación.');$('eNom').focus();return}
+  const {data,error}=await sb.from('especiales').insert({nombre,cupos:+$('eCup').value,celular:$('eCel').value.trim()||null}).select().single();
+  if(error){alert('No se pudo crear: '+error.message);return}esps.unshift(data);$('eNom').value='';$('eCel').value='';$('eCup').value='1';renderEsp()};
+document.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));renderConf()});
+$('q').oninput=renderConf;
+$('addMesa').onclick=async()=>{const n=(mesas.length?Math.max(...mesas.map(m=>m.numero)):0)+1;const {error}=await sb.from('mesas').insert({numero:n,capacidad:10});if(error){alert('No se pudo agregar');return}mesas.push({numero:n,capacidad:10});renderMesas()};
+$('delMesa').onclick=async()=>{if(!mesas.length)return;const n=Math.max(...mesas.map(m=>m.numero));if(occ(n)){alert('La Mesa '+n+' tiene gente. Vaciala antes de quitarla.');return}
+  if(!confirm('¿Quitar la Mesa '+n+'?'))return;const {error}=await sb.from('mesas').delete().eq('numero',n);if(error){alert('No se pudo quitar');return}mesas=mesas.filter(m=>m.numero!==n);renderMesas()};
+$('csv').onclick=()=>{const cols=[['mesa','Mesa'],['id','Reserva'],['nombre','Nombre'],['tipo','Tipo'],['lugares','Lugares'],['asiste','Asiste'],['pagado','Abonó'],['entidad','Cámara / empresa'],['celular','Celular'],['restriccion','Restricción'],['mensaje','Mensaje'],['creado','Fecha']];
+  const e=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const body=[...rows].sort((a,b)=>(parseInt(a.mesa)||999)-(parseInt(b.mesa)||999)).map(r=>cols.map(([c])=>c==='asiste'?(r.asiste?'Sí':'No'):c==='pagado'?(r.tipo==='especial'?'Sin cargo':(r.pagado?'Sí':'No')):c==='tipo'?(r.tipo==='especial'?'Especial':'Paga'):c==='lugares'?L(r):r[c]).map(e).join(';'));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+cols.map(c=>c[1]).join(';')+'\n'+body.join('\n')],{type:'text/csv'}));a.download='gala-fec-2026-confirmados.csv';a.click()};
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+$('lb').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('lm').value.trim().toLowerCase(),password:$('lp').value});if(error){$('lmsg').textContent='Mail o contraseña incorrectos.';return}start()};
+$('lp').addEventListener('keydown',e=>{if(e.key==='Enter')$('lb').click()});
+async function start(){const {data:{session}}=await sb.auth.getSession();if(!session){$('login').hidden=false;$('app').hidden=true;return}
+  const {data:ok}=await sb.rpc('es_admin');if(!ok){$('login').hidden=false;$('lmsg').textContent='Este mail no tiene acceso.';return}
+  $('login').hidden=true;$('app').hidden=false;refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)}
+start();
+</script>
+</body>
+</html>
