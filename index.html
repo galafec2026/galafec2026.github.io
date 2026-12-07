@@ -299,12 +299,14 @@ $('send').onclick=async()=>{
   const nro=String(data.slice(3)).padStart(4,'0');
   $('formCard').hidden=true;$('doneCard').hidden=false;$('doneX').innerHTML='';
   if(asiste!=='si'){$('doneT').textContent='¡Gracias por avisarnos!';$('doneP').textContent='Registramos que no vas a poder asistir. Te vamos a extrañar.';}
-  else if(TIPO==='especial'){$('doneT').textContent='¡Te esperamos!';$('doneP').textContent=(lug>1?'Tus '+lug+' lugares quedaron confirmados':'Tu lugar quedó confirmado')+' para el sábado 12 de diciembre a las 21 h en el Salón Calígula.';}
+  else if(TIPO==='especial'){$('doneT').textContent='¡Te esperamos!';$('doneP').innerHTML=(lug>1?'Tus '+lug+' lugares quedaron confirmados':'Tu lugar quedó confirmado')+' para el sábado 12 de diciembre a las 21 h en el Salón Calígula.<br><br>Número de reserva<br><b style="font-family:\'Playfair Display\',serif;font-size:40px;color:#E8CF86;letter-spacing:.06em">N° '+nro+'</b>';}
   else{
     $('doneT').textContent='¡Reserva registrada!';
     $('doneP').innerHTML='Número de reserva<br><b style="font-family:\'Playfair Display\',serif;font-size:40px;color:#E8CF86;letter-spacing:.06em">N° '+nro+'</b><br>'+lug+(lug==1?' lugar':' lugares')+' · Total <b style="color:#F1EBDD">'+pesos(PRECIO*lug)+'</b>';
     const txt='Hola! Confirmé mi asistencia a la Gala FEC 2026.\nReserva N° '+nro+' a nombre de '+nom+' · '+lug+(lug==1?' lugar':' lugares')+' · Total '+pesos(PRECIO*lug)+'.\nAdjunto el comprobante de transferencia.';
     $('doneX').innerHTML='<div class="hint" style="font-size:14px;color:#E2DACB;margin-top:16px;line-height:1.7">Para completar tu reserva transferí al alias <b style="color:#E8CF86">vino.carro.sur</b> (Federación Económica de Catamarca) y enviá el comprobante con tu número de reserva.</div><a class="btn" style="text-decoration:none;background:#25D366;color:#06210F" target="_blank" rel="noopener" href="https://wa.me/'+WA_FEC+'?text='+encodeURIComponent(txt)+'">Enviar comprobante por WhatsApp</a>';
+  }
+  if(asiste==='si'){$('doneX').insertAdjacentHTML('beforeend','<div style="margin-top:18px;padding:12px 14px;border:1px dashed rgba(201,169,78,.6);border-radius:10px;font-size:13.5px;color:#F1EBDD;line-height:1.6">📸 <b>Sacale captura a esta pantalla</b> o guardá tu número de reserva <b style="color:#E8CF86">N° '+nro+'</b>.</div>');
   }
 };
 </script>
