@@ -79,7 +79,7 @@ td.msg{color:#D8D0C0;max-width:260px;white-space:pre-wrap}
     </div>
     <div class="tools"><input type="search" id="q" placeholder="Buscar nombre, cámara, celular o mensaje">
       <button class="on" data-f="all">Todos</button><button data-f="si">Asisten</button><button data-f="esp">Sin cargo</button><button data-f="gen">Pagan</button><button data-f="falta">Falta pagar</button><button data-f="no">No asisten</button></div>
-    <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Lugares</th><th>Asiste</th><th>Abonó</th><th>Mesa</th><th>Cámara / empresa</th><th>Celular</th><th>Restricción</th><th>Mensaje</th></tr></thead><tbody id="tb"></tbody></table></div>
+    <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Lugares</th><th>Asiste</th><th>Abonó</th><th>Mesa</th><th>Cámara / empresa</th><th>Celular</th><th>Restricción</th><th>Mensaje</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
   </section>
 
   <section id="mesas" hidden>
@@ -129,7 +129,11 @@ function renderConf(){
 <td>${r.asiste?esc(r.mesa||'—'):''}</td>
 <td>${esc(r.entidad)}</td>
 <td>${r.celular?`<a style="color:var(--gold2)" target="_blank" rel="noopener" href="${wa(r.celular)}">${esc(r.celular)}</a>`:''}</td>
-<td>${esc(r.restriccion)}</td><td class="msg">${esc(r.mensaje)}</td></tr>`}).join('')||'<tr><td colspan="10" class="muted">Todavía no hay confirmaciones.</td></tr>';
+<td>${esc(r.restriccion)}</td><td class="msg">${esc(r.mensaje)}</td><td><button class="delr" data-id="${r.id}" title="Borrar" style="padding:6px 10px">🗑</button></td></tr>`}).join('')||'<tr><td colspan="11" class="muted">Todavía no hay confirmaciones.</td></tr>';
+  document.querySelectorAll('.delr').forEach(b=>b.onclick=async()=>{const r=rows.find(x=>x.id==b.dataset.id);if(!r)return;
+    if(!confirm('¿Borrar la reserva N° '+String(r.id).padStart(4,'0')+' de '+r.nombre+'? No se puede recuperar.'))return;
+    const {error}=await sb.from('asistencias').delete().eq('id',r.id);if(error){alert('No se pudo borrar: '+error.message);return}
+    rows=rows.filter(x=>x!==r);render()});
   document.querySelectorAll('.pay').forEach(p=>p.querySelectorAll('button').forEach(b=>b.onclick=async()=>{if(await upd(+p.dataset.id,{pagado:b.classList.contains('ys')}))render()}));
 }
 
