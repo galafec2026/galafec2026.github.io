@@ -178,7 +178,7 @@ ${mem.map(chip).join('')||'<p class="muted" style="margin:4px">Arrastrá acá</p
 }
 function msgEsp(e){return 'Estimado/a '+e.nombre+':\nLa Federación Económica de Catamarca tiene el agrado de invitarle a la Gala FEC 2026, cena de gala de cierre de año.\n\nSábado 12 de diciembre · 21 h\nSalón Calígula · Fray Mamerto Esquiú\nEtiqueta: elegante de noche\n\nInvitación especial '+(e.cupos==1?'personal':'para '+e.cupos+' personas')+'.\nLe pedimos confirmar su asistencia en este link:\n'+BASE+'?i='+e.codigo}
 function renderEsp(){
-  $('etb').innerHTML=esps.map(e=>{const a=rows.find(r=>r.codigo===e.codigo);const st=!a?'<span class="muted">Sin confirmar</span>':a.asiste?'<span class="si">Confirmó</span>':'<span class="no">No asiste</span>';
+  $('etb').innerHTML=esps.map(e=>{const a=rows.find(r=>r.codigo===e.codigo);const st=!a?'<span class="muted">Sin confirmar</span>':a.asiste?'<span class="si">Confirmó</span>':'<span class="no">No asiste</span>';if(e.general)return '';
     const link=BASE+'?i='+e.codigo;const w=(e.celular?wa(e.celular):'https://wa.me/')+'?text='+encodeURIComponent(msgEsp(e));
     return `<tr><td><b style="font-weight:500">${esc(e.nombre)}</b>${e.celular?`<div class="muted">${esc(e.celular)}</div>`:''}</td><td>${e.cupos}</td><td>${st}</td><td><a style="color:var(--gold2)" href="${link}" target="_blank" rel="noopener">${link.replace('https://','')}</a></td>
 <td style="white-space:nowrap"><a href="${w}" target="_blank" rel="noopener"><button class="gold" style="border-radius:20px">WhatsApp</button></a> <button data-copy="${e.codigo}">Copiar</button> <button data-del="${e.codigo}">Borrar</button></td></tr>`}).join('')||'<tr><td colspan="5" class="muted">Todavía no creaste invitaciones especiales.</td></tr>';

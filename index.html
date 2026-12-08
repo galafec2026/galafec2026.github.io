@@ -239,7 +239,7 @@ body{background:#05071A;background-image:radial-gradient(ellipse 100% 40% at 50%
 <script>
 const sb=supabase.createClient('https://likeiavgirozxoyjunqw.supabase.co','sb_publishable_e_f650BfP5XY7lhnnQG5FA_jeKxMuiw',{auth:{persistSession:false}});
 const $=id=>document.getElementById(id);
-const QS=new URLSearchParams(location.search);const RAW=(QS.get('i')||'').trim();const COD=RAW.includes('.')?RAW:RAW.toUpperCase();const TIPO=COD?'especial':'general';
+const QS=new URLSearchParams(location.search);const RAW=(QS.get('i')||'').trim();const COD=RAW.includes('.')?RAW:RAW.toUpperCase();let TIPO=COD?'especial':'general';
 const PRECIO=150000,WA_FEC='5493834984310';let INV=null;
 const esc=v=>String(v??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pesos=n=>'$'+n.toLocaleString('es-AR');
@@ -254,7 +254,8 @@ function pintar(){
 }
 if(COD.includes('.'))try{const p=COD.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const t=new TextDecoder().decode(Uint8Array.from(atob(p+'='.repeat((4-p.length%4)%4)),ch=>ch.charCodeAt(0)));const q=t.split('|');INV={nombre:q[0],cupos:+q[1]||1,grupo:q[2]==='g'}}catch(_){}
 pintar();
-if(COD)sb.rpc('ver_invitacion',{p_codigo:COD}).then(({data})=>{if(data){INV=data;pintar()}});
+if(COD&&!COD.includes('.'))$('invit').style.visibility='hidden';
+if(COD)sb.rpc('ver_invitacion',{p_codigo:COD}).then(({data})=>{if(data&&data.general){TIPO='general';INV=null;$('cupoEsp').hidden=true}else if(data){INV=data}pintar();$('invit').style.visibility=''}).catch(()=>{$('invit').style.visibility=''});
 function total(){if(TIPO==='especial'){const n=(+$('lug').value||1)-1;$('tot').textContent=n?'Invitados: '+n+' × '+pesos(PRECIO)+' = '+pesos(PRECIO*n)+' · tu lugar es sin cargo':'Tu lugar es sin cargo';return}$('tot').textContent='Total: '+pesos(PRECIO*+$('lug').value)+' · '+pesos(PRECIO)+' por persona'}
 $('lug').onchange=total;total();
 document.body.style.overflow='hidden';
