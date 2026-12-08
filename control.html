@@ -108,24 +108,24 @@ const sb=supabase.createClient('https://likeiavgirozxoyjunqw.supabase.co','sb_pu
 const $=id=>document.getElementById(id);
 let rows=[],filt='all',mesas=[],esps=[];
 const BASE='https://galafec2026.github.io/';
-const L=r=>Math.max(1,+r.lugares||1);const sum=a=>a.reduce((t,r)=>t+L(r),0);
+const L=r=>Math.max(1,+r.lugares||1);const pg=r=>r.tipo==='especial'?(+r.invitados||0):L(r);const P=a=>a.reduce((t,r)=>t+pg(r),0);const sum=a=>a.reduce((t,r)=>t+L(r),0);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const wa=c=>{let t=(c||'').replace(/\D/g,'');if(!t)return'';if(!t.startsWith('54'))t='549'+t;return'https://wa.me/'+t};
 
 async function upd(id,patch){const {error}=await sb.from('asistencias').update(patch).eq('id',id);if(error){alert('No se pudo guardar: '+error.message);return false}Object.assign(rows.find(r=>r.id===id),patch);return true}
 
 function renderConf(){
-  const si=rows.filter(r=>r.asiste),gen=si.filter(r=>r.tipo!=='especial');
-  $('sSi').textContent=sum(si);$('sEsp').textContent=sum(si)-sum(gen);$('sGen').textContent=sum(gen);
-  $('sPag').textContent=sum(gen.filter(r=>r.pagado));$('sFal').textContent=sum(gen.filter(r=>!r.pagado));$('sNo').textContent=rows.filter(r=>!r.asiste).length;
+  const si=rows.filter(r=>r.asiste);
+  $('sSi').textContent=sum(si);$('sEsp').textContent=sum(si)-P(si);$('sGen').textContent=P(si);
+  $('sPag').textContent=P(si.filter(r=>r.pagado));$('sFal').textContent=P(si.filter(r=>!r.pagado));$('sNo').textContent=rows.filter(r=>!r.asiste).length;
   const q=$('q').value.trim().toLowerCase();
-  const ok=r=>filt==='all'||(filt==='si'&&r.asiste)||(filt==='no'&&!r.asiste)||(filt==='esp'&&r.asiste&&r.tipo==='especial')||(filt==='gen'&&r.asiste&&r.tipo!=='especial')||(filt==='falta'&&r.asiste&&r.tipo!=='especial'&&!r.pagado);
+  const ok=r=>filt==='all'||(filt==='si'&&r.asiste)||(filt==='no'&&!r.asiste)||(filt==='esp'&&r.asiste&&r.tipo==='especial')||(filt==='gen'&&r.asiste&&pg(r)>0)||(filt==='falta'&&r.asiste&&pg(r)>0&&!r.pagado);
   const list=rows.filter(r=>ok(r)&&(!q||[r.nombre,r.entidad,r.celular,r.mensaje].join(' ').toLowerCase().includes(q)));
   $('tb').innerHTML=list.map(r=>{const esp=r.tipo==='especial';return `<tr>
 <td><b style="font-weight:500">${esc(r.nombre)}</b><div class="muted">Reserva N° ${String(r.id).padStart(4,'0')} · ${new Date(r.creado).toLocaleString('es-AR',{dateStyle:'short',timeStyle:'short'})}</div></td>
-<td><span class="tag ${esp?'t-esp':'t-gen'}">${esp?'Especial':'Paga'}</span></td><td>${L(r)}${!esp&&r.asiste?`<div class="muted">$${(L(r)*150000).toLocaleString('es-AR')}</div>`:''}</td>
+<td><span class="tag ${esp?'t-esp':'t-gen'}">${esp?'Especial'+(pg(r)>0?' +'+pg(r)+' inv.':''):'Paga'}</span></td><td>${L(r)}${pg(r)>0&&r.asiste?`<div class="muted">$${(pg(r)*150000).toLocaleString('es-AR')}</div>`:''}</td>
 <td class="${r.asiste?'si':'no'}">${r.asiste?'Sí':'No'}</td>
-<td>${esp||!r.asiste?'<span class="muted">—</span>':`<span class="pay" data-id="${r.id}"><button class="ys ${r.pagado?'on':''}">Sí</button><button class="nn ${!r.pagado?'on':''}">No</button></span>`}</td>
+<td>${pg(r)==0||!r.asiste?'<span class="muted">—</span>':`<span class="pay" data-id="${r.id}"><button class="ys ${r.pagado?'on':''}">Sí</button><button class="nn ${!r.pagado?'on':''}">No</button></span>`}</td>
 <td>${r.asiste?esc(r.mesa||'—'):''}</td>
 <td>${esc(r.entidad)}</td>
 <td>${r.celular?`<a style="color:var(--gold2)" target="_blank" rel="noopener" href="${wa(r.celular)}">${esc(r.celular)}</a>`:''}</td>
@@ -138,7 +138,7 @@ const capOf=m=>(mesas.find(x=>x.numero==m)||{capacidad:10}).capacidad;
 function chip(r){
   const opts=['<option value="">Sin mesa</option>'].concat(mesas.map(m=>{const mine=String(r.mesa)===String(m.numero),full=occ(m.numero)+L(r)>m.capacidad;
     return `<option value="${m.numero}" ${mine?'selected':''} ${full&&!mine?'disabled':''}>Mesa ${m.numero}${full&&!mine?' (llena)':''}</option>`})).join('');
-  return `<div class="chip" draggable="true" data-id="${r.id}"><div class="n"><b>${L(r)>1?'<span style="color:var(--gold2)">×'+L(r)+'</span> ':''}${esc(r.nombre)}</b><small>${r.tipo==='especial'?'Especial':(r.pagado?'Pagó':'Falta pagar')}${r.entidad?' · '+esc(r.entidad):''}${r.restriccion?' · '+esc(r.restriccion):''}</small></div><select data-id="${r.id}" aria-label="Mesa">${opts}</select></div>`;
+  return `<div class="chip" draggable="true" data-id="${r.id}"><div class="n"><b>${L(r)>1?'<span style="color:var(--gold2)">×'+L(r)+'</span> ':''}${esc(r.nombre)}</b><small>${r.tipo==='especial'&&!pg(r)?'Especial':(r.tipo==='especial'?'Especial +'+pg(r)+' · ':'')+(r.pagado?'Pagó':'Falta pagar')}${r.entidad?' · '+esc(r.entidad):''}${r.restriccion?' · '+esc(r.restriccion):''}</small></div><select data-id="${r.id}" aria-label="Mesa">${opts}</select></div>`;
 }
 async function moveTo(id,m){
   const r=rows.find(x=>x.id===id);if(!r||String(r.mesa||'')===String(m||''))return;
@@ -199,9 +199,9 @@ $('q').oninput=renderConf;
 $('addMesa').onclick=async()=>{const n=(mesas.length?Math.max(...mesas.map(m=>m.numero)):0)+1;const {error}=await sb.from('mesas').insert({numero:n,capacidad:10});if(error){alert('No se pudo agregar');return}mesas.push({numero:n,capacidad:10});renderMesas()};
 $('delMesa').onclick=async()=>{if(!mesas.length)return;const n=Math.max(...mesas.map(m=>m.numero));if(occ(n)){alert('La Mesa '+n+' tiene gente. Vaciala antes de quitarla.');return}
   if(!confirm('¿Quitar la Mesa '+n+'?'))return;const {error}=await sb.from('mesas').delete().eq('numero',n);if(error){alert('No se pudo quitar');return}mesas=mesas.filter(m=>m.numero!==n);renderMesas()};
-$('csv').onclick=()=>{const cols=[['mesa','Mesa'],['id','Reserva'],['nombre','Nombre'],['tipo','Tipo'],['lugares','Lugares'],['asiste','Asiste'],['pagado','Abonó'],['entidad','Cámara / empresa'],['celular','Celular'],['restriccion','Restricción'],['mensaje','Mensaje'],['creado','Fecha']];
+$('csv').onclick=()=>{const cols=[['mesa','Mesa'],['id','Reserva'],['nombre','Nombre'],['tipo','Tipo'],['lugares','Lugares'],['invitados','Invitados que pagan'],['asiste','Asiste'],['pagado','Abonó'],['entidad','Cámara / empresa'],['celular','Celular'],['restriccion','Restricción'],['mensaje','Mensaje'],['creado','Fecha']];
   const e=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
-  const body=[...rows].sort((a,b)=>(parseInt(a.mesa)||999)-(parseInt(b.mesa)||999)).map(r=>cols.map(([c])=>c==='asiste'?(r.asiste?'Sí':'No'):c==='pagado'?(r.tipo==='especial'?'Sin cargo':(r.pagado?'Sí':'No')):c==='tipo'?(r.tipo==='especial'?'Especial':'Paga'):c==='lugares'?L(r):r[c]).map(e).join(';'));
+  const body=[...rows].sort((a,b)=>(parseInt(a.mesa)||999)-(parseInt(b.mesa)||999)).map(r=>cols.map(([c])=>c==='asiste'?(r.asiste?'Sí':'No'):c==='pagado'?(pg(r)==0?'Sin cargo':(r.pagado?'Sí':'No')):c==='invitados'?pg(r):c==='tipo'?(r.tipo==='especial'?'Especial':'Paga'):c==='lugares'?L(r):r[c]).map(e).join(';'));
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+cols.map(c=>c[1]).join(';')+'\n'+body.join('\n')],{type:'text/csv'}));a.download='gala-fec-2026-confirmados.csv';a.click()};
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 $('lb').onclick=async()=>{const {error}=await sb.auth.signInWithPassword({email:$('lm').value.trim().toLowerCase(),password:$('lp').value});if(error){$('lmsg').textContent='Mail o contraseña incorrectos.';return}start()};

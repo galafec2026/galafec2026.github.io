@@ -213,7 +213,7 @@ body{background:#05071A;background-image:radial-gradient(ellipse 100% 40% at 50%
     <label for="ent">Cámara, empresa o institución <span style="text-transform:none;letter-spacing:0">(opcional)</span></label>
     <input id="ent" placeholder="Ej: Cámara de Comercio">
     <div id="lugBox" hidden>
-      <label for="lug">¿Cuántos lugares?</label>
+      <label for="lug" id="lugLbl">¿Cuántos lugares?</label>
       <select id="lug"><option value="1">1 persona</option><option value="2">2 personas</option><option value="3">3 personas</option><option value="4">4 personas</option><option value="5">5 personas</option><option value="6">6 personas</option><option value="7">7 personas</option><option value="8">8 personas</option></select>
       <div class="hint" id="tot"></div>
     </div>
@@ -247,15 +247,15 @@ function pintar(){
  const dat='<div class="dat"><div><span>Sábado</span><b>12 · 12</b></div><div><span>Hora</span><b>21 h</b></div><div><span>Salón</span><b>Calígula</b></div></div><div class="sm">Fray Mamerto Esquiú · Etiqueta: elegante de noche</div>';
  $('invit').innerHTML=TIPO==='especial'
   ?'<img class="emb" src="moneda-frente.webp" alt=""><div class="ik">Invitación especial</div><h2>Gala FEC 2026</h2><p>La Federación Económica de Catamarca tiene el agrado de invitar a</p>'
-   +(INV?`<div class="script" style="font-size:${INV.nombre.length>44?28:INV.nombre.length>28?33:40}px;margin:4px 0 2px">${esc(INV.nombre)}</div><div class="ik" style="margin-bottom:6px">${INV.grupo?'Invitación para '+INV.cupos+' personas por miembro':INV.cupos==1?'Invitación personal':'Invitación para '+INV.cupos+' personas'}</div>`:'<div class="ik" style="margin:10px 0">Invitación personal</div>')
+   +(INV?`<div class="script" style="font-size:${INV.nombre.length>44?28:INV.nombre.length>28?33:40}px;margin:4px 0 2px">${esc(INV.nombre)}</div><div class="ik" style="margin-bottom:6px">${INV.grupo?'Invitación personal sin cargo':INV.cupos==1?'Invitación personal':'Invitación para '+INV.cupos+' personas'}</div>`:'<div class="ik" style="margin:10px 0">Invitación personal</div>')
    +'<p style="margin-top:6px">a la cena de gala de cierre de año.</p>'+dat
   :'<img class="emb" src="moneda-frente.webp" alt=""><div class="ik">Invitación</div><h2>Gala FEC 2026</h2><p>La Federación Económica de Catamarca te invita a celebrar el cierre de un gran año en su cena de gala.</p>'+dat;
- if(TIPO==='especial'&&INV){$('cupoEsp').textContent=INV.cupos==1?'Tu invitación es personal y sin cargo.':'Tu invitación es sin cargo e incluye '+INV.cupos+' lugares.';if(!$('nom').value&&!INV.grupo)$('nom').value=INV.nombre}
+ if(TIPO==='especial'&&INV){$('cupoEsp').textContent=INV.grupo?'Tu lugar es sin cargo. Cada invitado que sumes abona '+pesos(PRECIO)+'.':INV.cupos==1?'Tu invitación es personal y sin cargo.':'Tu invitación es sin cargo e incluye '+INV.cupos+' lugares.';if(INV.grupo&&!$('lug').dataset.esp){$('lug').dataset.esp=1;$('lugLbl').textContent='¿Desea sumar algún invitado?';$('lug').innerHTML='<option value="">Elegí una opción</option><option value="1">No, solo yo</option><option value="2">Sí, 1 invitado</option><option value="3">Sí, 2 invitados</option><option value="4">Sí, 3 invitados</option>';total()}if(!$('nom').value&&!INV.grupo)$('nom').value=INV.nombre}
 }
 if(COD.includes('.'))try{const p=COD.split('.')[0].replace(/-/g,'+').replace(/_/g,'/');const t=new TextDecoder().decode(Uint8Array.from(atob(p+'='.repeat((4-p.length%4)%4)),ch=>ch.charCodeAt(0)));const q=t.split('|');INV={nombre:q[0],cupos:+q[1]||1,grupo:q[2]==='g'}}catch(_){}
 pintar();
 if(COD)sb.rpc('ver_invitacion',{p_codigo:COD}).then(({data})=>{if(data){INV=data;pintar()}});
-function total(){$('tot').textContent='Total: '+pesos(PRECIO*+$('lug').value)+' · '+pesos(PRECIO)+' por persona'}
+function total(){if(TIPO==='especial'){const n=(+$('lug').value||1)-1;$('tot').textContent=n?'Invitados: '+n+' × '+pesos(PRECIO)+' = '+pesos(PRECIO*n)+' · tu lugar es sin cargo':'Tu lugar es sin cargo';return}$('tot').textContent='Total: '+pesos(PRECIO*+$('lug').value)+' · '+pesos(PRECIO)+' por persona'}
 $('lug').onchange=total;total();
 document.body.style.overflow='hidden';
 (function cd(){const t=new Date('2026-12-12T21:00:00-03:00')-Date.now();const el=$('cd');if(t<=0){el.innerHTML='<div><b>¡Hoy!</b></div>';return}
@@ -283,15 +283,16 @@ function fuegos(){
 $('tm').onclick=$('tm').onkeydown=e=>{if(e.type==='keydown'&&e.key!=='Enter'&&e.key!==' ')return;$('tm').classList.toggle('vuelta')};
 $('abrir').onclick=()=>{$('tm').classList.add('vuelta');$('formCard').hidden=false;$('abrir').hidden=true;setTimeout(()=>$('formCard').scrollIntoView({behavior:'smooth'}),60)};
 let asiste=null,busy=false;
-document.querySelectorAll('.opt button').forEach(b=>b.onclick=()=>{asiste=b.dataset.v;document.querySelectorAll('.opt button').forEach(x=>x.classList.toggle('on',x===b));$('soloSi').hidden=asiste==='no';$('lugBox').hidden=asiste!=='si'||TIPO==='especial';$('cupoEsp').hidden=asiste!=='si'||TIPO!=='especial';$('err').textContent=''});
+document.querySelectorAll('.opt button').forEach(b=>b.onclick=()=>{asiste=b.dataset.v;document.querySelectorAll('.opt button').forEach(x=>x.classList.toggle('on',x===b));$('soloSi').hidden=asiste==='no';$('lugBox').hidden=asiste!=='si'||(TIPO==='especial'&&!(INV&&INV.grupo));$('cupoEsp').hidden=asiste!=='si'||TIPO!=='especial';$('err').textContent=''});
 $('send').onclick=async()=>{
   if(busy)return;
   const nom=$('nom').value.trim(), cel=$('cel').value.trim();
   if(!asiste){$('err').textContent='Elegí si asistís o no.';return}
   if(nom.length<4){$('err').textContent='Completá tu nombre y apellido.';$('nom').focus();return}
   if(cel.replace(/\D/g,'').length<8){$('err').textContent='Completá tu celular.';$('cel').focus();return}
+  if(TIPO==='especial'&&asiste==='si'&&INV&&INV.grupo&&!$('lug').value){$('err').textContent='Elegí si sumás invitados.';$('lug').focus();return}
   busy=true;$('send').disabled=true;$('send').textContent='Enviando…';$('err').textContent='';
-  const lug=TIPO==='especial'?(INV?INV.cupos:1):+$('lug').value;
+  const lug=TIPO==='especial'?(INV&&INV.grupo?(asiste==='si'?+$('lug').value:1):(INV?INV.cupos:1)):+$('lug').value;
   const {data,error}=await sb.rpc('confirmar_asistencia',{p_nombre:nom,p_celular:cel,p_entidad:$('ent').value.trim(),p_asiste:asiste==='si',p_restriccion:asiste==='si'?$('res').value:'',p_mensaje:$('msg').value.trim(),p_lugares:lug,p_codigo:COD||null});
   busy=false;$('send').disabled=false;$('send').textContent='Enviar confirmación';
   if(data==='codigo_invalido'){$('err').textContent='Este link de invitación no es válido. Pedí uno nuevo a la organización.';return}
@@ -299,6 +300,11 @@ $('send').onclick=async()=>{
   const nro=String(data.slice(3)).padStart(4,'0');
   $('formCard').hidden=true;$('doneCard').hidden=false;$('doneX').innerHTML='';
   if(asiste!=='si'){$('doneT').textContent='¡Gracias por avisarnos!';$('doneP').textContent='Registramos que no vas a poder asistir. Te vamos a extrañar.';}
+  else if(TIPO==='especial'&&INV&&INV.grupo&&lug>1){const n=lug-1;
+    $('doneT').textContent='¡Te esperamos!';
+    $('doneP').innerHTML='Tu lugar es sin cargo y sumaste '+n+(n==1?' invitado':' invitados')+'.<br><br>Número de reserva<br><b style="font-family:\'Playfair Display\',serif;font-size:40px;color:#E8CF86;letter-spacing:.06em">N° '+nro+'</b><br>Total invitados <b style="color:#F1EBDD">'+pesos(PRECIO*n)+'</b>';
+    const txt='Hola! Confirmé mi asistencia a la Gala FEC 2026 (Comisión Directiva).\nReserva N° '+nro+' a nombre de '+nom+' · '+n+(n==1?' invitado':' invitados')+' · Total '+pesos(PRECIO*n)+'.\nAdjunto el comprobante de transferencia.';
+    $('doneX').innerHTML='<div class="hint" style="font-size:14px;color:#E2DACB;margin-top:16px;line-height:1.7">Para completar la reserva de tus invitados transferí al alias <b style="color:#E8CF86">vino.carro.sur</b> (Federación Económica de Catamarca) y enviá el comprobante con tu número de reserva.</div><a class="btn" style="text-decoration:none;background:#25D366;color:#06210F" target="_blank" rel="noopener" href="https://wa.me/'+WA_FEC+'?text='+encodeURIComponent(txt)+'">Enviar comprobante por WhatsApp</a>';}
   else if(TIPO==='especial'){$('doneT').textContent='¡Te esperamos!';$('doneP').innerHTML=(lug>1?'Tus '+lug+' lugares quedaron confirmados':'Tu lugar quedó confirmado')+' para el sábado 12 de diciembre a las 21 h en el Salón Calígula.<br><br>Número de reserva<br><b style="font-family:\'Playfair Display\',serif;font-size:40px;color:#E8CF86;letter-spacing:.06em">N° '+nro+'</b>';}
   else{
     $('doneT').textContent='¡Reserva registrada!';
