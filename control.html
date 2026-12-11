@@ -77,6 +77,23 @@ td.msg{color:#D8D0C0;max-width:260px;white-space:pre-wrap}
       <div class="st"><span>Falta pagar</span><b id="sFal" style="color:var(--bad)">0</b></div>
       <div class="st"><span>No asisten</span><b id="sNo" style="color:var(--muted)">0</b></div>
     </div>
+    <div class="tools"><button class="gold" id="mOpen" style="border-radius:20px">＋ Cargar confirmación</button><span class="muted">Para invitados a los que no se les manda link: se carga acá y queda igual que una confirmación más.</span></div>
+    <div id="mForm" hidden style="background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px">
+      <div class="tools" style="margin:0 0 8px">
+        <input id="mNom" placeholder="Nombre y apellido (ej: Gobernador Raúl Jalil)" style="flex:2;min-width:220px">
+        <input id="mEnt" placeholder="Cámara / institución / empresa" style="flex:2;min-width:200px">
+        <input id="mCel" placeholder="Celular (opcional)" inputmode="tel" style="flex:1;min-width:140px">
+      </div>
+      <div class="tools" style="margin:0">
+        <label class="muted">Lugares <select id="mLug"></select></label>
+        <label class="muted">Tipo <select id="mTipo"><option value="paga">Paga ($150.000 c/u)</option><option value="sin">Sin cargo</option></select></label>
+        <label class="muted" id="mInvW" hidden>De esos, pagan <select id="mInv"></select></label>
+        <label class="muted" id="mPagW"><input type="checkbox" id="mPag"> Ya abonó</label>
+        <input id="mRes" placeholder="Restricción alimentaria (opcional)" style="flex:1;min-width:180px">
+        <button class="gold" id="mSave" style="padding:10px 16px">Guardar</button><button id="mCancel">Cancelar</button>
+      </div>
+      <p class="muted" id="mMsg" style="margin:8px 0 0"></p>
+    </div>
     <div class="tools"><input type="search" id="q" placeholder="Buscar nombre, cámara, celular o mensaje">
       <button class="on" data-f="all">Todos</button><button data-f="si">Asisten</button><button data-f="esp">Sin cargo</button><button data-f="gen">Pagan</button><button data-f="falta">Falta pagar</button><button data-f="no">No asisten</button></div>
     <div class="tw"><table><thead><tr><th>Nombre</th><th>Tipo</th><th>Lugares</th><th>Asiste</th><th>Abonó</th><th>Mesa</th><th>Cámara / empresa</th><th>Celular</th><th>Restricción</th><th>Mensaje</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
@@ -214,6 +231,31 @@ async function start(){const {data:{session}}=await sb.auth.getSession();if(!ses
   const {data:ok}=await sb.rpc('es_admin');if(!ok){$('login').hidden=false;$('lmsg').textContent='Este mail no tiene acceso.';return}
   $('login').hidden=true;$('app').hidden=false;refresh();setInterval(()=>{if(!document.hidden)refresh()},20000)}
 start();
+
+// ---- Carga manual de confirmaciones (sin link) ----
+(function(){
+  const lug=$('mLug'); lug.innerHTML=[...Array(10)].map((_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
+  const syncInv=()=>{const n=+lug.value;const sin=$('mTipo').value==='sin';$('mInvW').hidden=!sin||n<2;
+    $('mInv').innerHTML=[...Array(n)].map((_,i)=>`<option value="${i}">${i}</option>`).join('');$('mPagW').hidden=sin&&+$('mInv').value===0};
+  lug.onchange=syncInv;$('mTipo').onchange=syncInv;$('mInv').onchange=syncInv;syncInv();
+  const clear=()=>{['mNom','mEnt','mCel','mRes'].forEach(i=>$(i).value='');lug.value='1';$('mTipo').value='paga';$('mPag').checked=false;syncInv();$('mMsg').textContent=''};
+  $('mOpen').onclick=()=>{$('mForm').hidden=!$('mForm').hidden;if(!$('mForm').hidden)$('mNom').focus()};
+  $('mCancel').onclick=()=>{clear();$('mForm').hidden=true};
+  $('mSave').onclick=async()=>{
+    const nom=$('mNom').value.trim();if(nom.length<4){$('mMsg').textContent='Escribí el nombre completo.';return}
+    let cel=$('mCel').value.trim();if(cel.replace(/\D/g,'').length<8)cel='3834984310';
+    const n=+lug.value, sin=$('mTipo').value==='sin';
+    $('mSave').disabled=true;$('mMsg').textContent='Guardando…';
+    const {data,error}=await sb.rpc('confirmar_asistencia',{p_nombre:nom,p_celular:cel,p_entidad:$('mEnt').value.trim(),p_asiste:true,p_restriccion:$('mRes').value.trim(),p_mensaje:'Cargado por FEC',p_lugares:n,p_codigo:null});
+    $('mSave').disabled=false;
+    if(error||!String(data||'').startsWith('ok:')){$('mMsg').textContent='No se pudo guardar ('+(error?error.message:data)+').';return}
+    const id=+String(data).slice(3);const patch={};
+    if(sin){patch.tipo='especial';const inv=+$('mInv').value||0;if(inv)patch.invitados=inv}
+    if($('mPag').checked&&!$('mPagW').hidden)patch.pagado=true;
+    if(Object.keys(patch).length){const {error:e2}=await sb.from('asistencias').update(patch).eq('id',id);if(e2){$('mMsg').textContent='Se guardó, pero no se pudo marcar el tipo: '+e2.message;await refresh();return}}
+    const done='Listo: '+nom+' · Reserva N° '+String(id).padStart(4,'0');clear();$('mMsg').textContent=done;await refresh();
+  };
+})();
 </script>
 </body>
 </html>
